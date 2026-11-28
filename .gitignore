@@ -9,3 +9,9 @@ test_setup.py
 .vscode/
 *.log
 .DS_Store
+# MLflow artifacts
+mlflow.db
+mlruns/
+
+# Generated model artifacts
+models/
