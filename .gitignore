@@ -8,3 +8,4 @@ data/processed/
 test_setup.py
 .vscode/
 *.log
+.DS_Store
