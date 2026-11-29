@@ -135,7 +135,7 @@ def main():
     v2_mae = mean_absolute_error(y_val, v2_predictions)
 
     # Relative MAE reduction vs V1; promote only if it clears the threshold
-    improvement = (v1_mae - v2_mae) / v1_mae
+    improvement = (v1_mae - v2_mae) / v1_mae if v1_mae != 0 else 0.0
 
     promoted = improvement >= PROMOTION_THRESHOLD
 
