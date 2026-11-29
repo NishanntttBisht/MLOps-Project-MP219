@@ -360,41 +360,42 @@ def main():
     print("MLOPS DATA INSPECTION")
     print("=" * 60)
 
-    # Load the training, later and holdout datasets
     train, later, holdout = load_datasets()
 
-    # Check rows, columns, data types, missing values and duplicates
+    # Basic inspection
     inspect_dataset("train", train)
     inspect_dataset("later", later)
     inspect_dataset("holdout", holdout)
 
-    # Check the mean, minimum, maximum and other statistics
+    # Train statistics
     inspect_train_statistics(train)
 
-    # Check different categories and their spelling variations
+    # Categories
     inspect_categories(train, later)
 
-    # Compare train and holdout columns to check for data leakage
+    # Schema / leakage investigation
     inspect_column_differences(train, holdout)
 
-    # Check for invalid placeholder values like 999
+    # Sentinel values
     inspect_sentinel_values(train, later)
 
-    # Find duplicate rows and create a copy without duplicates
+    # Duplicate investigation
     check = inspect_duplicates(train)
 
-    # Find unusually large values in plates_sold caused by typing errors
+    # Target anomalies
     inspect_target_anomalies(train, later)
 
-    # Check if queue time is recorded in different units across blocks
+    # Unit investigation
     inspect_queue_units(train, later)
 
-    # Check if the temperature sensor recorded the same value repeatedly
+    # Stuck temperature sensor
     inspect_stuck_temperature(check)
 
     print("\n" + "=" * 60)
     print("DATA INSPECTION COMPLETED")
     print("=" * 60)
+
+
 # ============================================================
 # 13. RUN SCRIPT
 # ============================================================

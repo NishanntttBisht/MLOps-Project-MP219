@@ -1,11 +1,10 @@
-from contextlib import asynccontextmanager
 from pathlib import Path
 import logging
 import json
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 
@@ -14,58 +13,40 @@ from pydantic import BaseModel, Field
 # ---------------------------------------
 
 logging.basicConfig(level=logging.INFO)
+
 logger = logging.getLogger("mp219_api")
 
 
 # ---------------------------------------
-# Model Configuration
+# Load model
 # ---------------------------------------
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "model.joblib"
 
-model = None
+model = joblib.load(MODEL_PATH)
 
 
 # ---------------------------------------
-# Load Model at Startup
-# ---------------------------------------
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    global model
-
-    if not MODEL_PATH.exists():
-        raise RuntimeError(f"Model file not found: {MODEL_PATH}")
-
-    model = joblib.load(MODEL_PATH)
-    logger.info("Model loaded successfully.")
-
-    yield
-
-    model = None
-
-
-# ---------------------------------------
-# FastAPI Application
+# FastAPI application
 # ---------------------------------------
 
 app = FastAPI(
     title="MP219 Canteen Prediction API",
-    description="API for predicting canteen lunch plates sold.",
-    version="1.0.0",
-    lifespan=lifespan,
+    description="Predict canteen lunch plates sold.",
+    version="1.0",
 )
 
 
 # ---------------------------------------
-# Input Schema
+# Input schema
 # ---------------------------------------
 
 class PredictionInput(BaseModel):
-    students_on_campus: int = Field(ge=0)
+
+    students_on_campus: int = Field(gt=0)
     menu_price_rs: float = Field(gt=0, le=200)
-    temp_c: float | None = None
+    temp_c: float = Field(ge=5)
     exam_days_left: int
     special_dishes: str
     queue_minutes_yesterday: float = Field(ge=0)
@@ -74,42 +55,21 @@ class PredictionInput(BaseModel):
 
 
 # ---------------------------------------
-# Home Endpoint
-# ---------------------------------------
-
-@app.get("/")
-def home():
-    return {
-        "message": "MP219 Canteen Prediction API",
-        "docs": "/docs",
-        "health": "/health",
-    }
-
-
-# ---------------------------------------
-# Health Endpoint
+# Health endpoint
 # ---------------------------------------
 
 @app.get("/health")
 def health():
-    return {
-        "status": "ok" if model is not None else "unavailable",
-        "model_loaded": model is not None,
-    }
+
+    return {"status": "ok"}
 
 
 # ---------------------------------------
-# Prediction Endpoint
+# Prediction endpoint
 # ---------------------------------------
 
 @app.post("/predict")
 def predict(data: PredictionInput):
-
-    if model is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Model is not loaded."
-        )
 
     input_data = pd.DataFrame([{
         "students_on_campus": data.students_on_campus,
