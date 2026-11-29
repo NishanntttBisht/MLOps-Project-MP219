@@ -1,5 +1,15 @@
+from unittest.mock import patch
 from fastapi.testclient import TestClient
-from app.main import app
+
+
+class DummyModel:
+    def predict(self, data):
+        return [400]
+
+
+# Mock model loading before importing the application
+with patch("joblib.load", return_value=DummyModel()):
+    from app.main import app
 
 client = TestClient(app)
 
@@ -26,8 +36,7 @@ def test_prediction():
     response = client.post("/predict", json=payload)
 
     assert response.status_code == 200
-    assert "predicted_plates_sold" in response.json()
-    assert isinstance(response.json()["predicted_plates_sold"], int)
+    assert response.json()["predicted_plates_sold"] == 400
 
 
 def test_invalid_menu_price():
